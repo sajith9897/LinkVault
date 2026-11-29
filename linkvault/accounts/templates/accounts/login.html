@@ -1,0 +1,110 @@
+{% extends 'accounts/base.html' %}
+
+{% block title %}Login | LinkVault{% endblock %}
+
+{% block content %}
+
+<div class="login-layout">
+
+    <section class="auth-card login-card">
+
+        <div class="login-icon">
+            <i class="fa-solid fa-lock"></i>
+        </div>
+
+        <h2>Welcome back.</h2>
+
+        <p class="subtitle">
+            Unlock your personal digital vault.
+        </p>
+
+        <form method="POST">
+
+            {% csrf_token %}
+
+            {{ form.non_field_errors }}
+
+            <div class="form-group">
+
+                <label for="id_username">Username</label>
+
+                <div class="input-wrapper">
+
+                    <i class="fa-regular fa-user input-icon"></i>
+
+                    {{ form.username }}
+
+                </div>
+
+                {{ form.username.errors }}
+
+            </div>
+
+            <div class="form-group">
+
+                <label for="id_password">Password</label>
+
+                <div class="input-wrapper">
+
+                    <i class="fa-solid fa-lock input-icon"></i>
+
+                    {{ form.password }}
+
+                    <button type="button"
+                            class="toggle-password"
+                            onclick="togglePassword()"
+                            aria-label="Show password"
+                            id="toggleButton">
+
+                        <i class="fa-regular fa-eye" id="eyeIcon"></i>
+
+                    </button>
+
+                </div>
+
+                {{ form.password.errors }}
+
+            </div>
+
+            <button type="submit" class="btn-primary auth-btn">
+                Sign in
+                <i class="fa-solid fa-arrow-right"></i>
+            </button>
+
+        </form>
+
+        <p class="auth-bottom">
+            New to LinkVault?
+            <a href="{% url 'signup' %}">Create account</a>
+        </p>
+
+    </section>
+
+</div>
+
+<script>
+
+    function togglePassword() {
+
+        const password = document.getElementById('id_password');
+        const icon = document.getElementById('eyeIcon');
+        const button = document.getElementById('toggleButton');
+
+        if (password.type === 'password') {
+
+            password.type = 'text';
+            icon.classList.replace('fa-eye', 'fa-eye-slash');
+            button.setAttribute('aria-label', 'Hide password');
+
+        } else {
+
+            password.type = 'password';
+            icon.classList.replace('fa-eye-slash', 'fa-eye');
+            button.setAttribute('aria-label', 'Show password');
+
+        }
+    }
+
+</script>
+
+{% endblock %}
