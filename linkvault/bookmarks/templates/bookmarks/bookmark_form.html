@@ -1,6 +1,12 @@
 {% extends 'accounts/base.html' %}
 
-{% block title %}Add Bookmark | LinkVault{% endblock %}
+{% block title %}
+    {% if is_edit %}
+        Edit Bookmark | LinkVault
+    {% else %}
+        Add Bookmark | LinkVault
+    {% endif %}
+{% endblock %}
 
 {% block content %}
 
@@ -16,12 +22,29 @@
         <div class="form-header">
 
             <div class="form-header-icon">
-                <i class="fa-solid fa-bookmark"></i>
+
+                {% if is_edit %}
+                    <i class="fa-solid fa-pen"></i>
+                {% else %}
+                    <i class="fa-solid fa-bookmark"></i>
+                {% endif %}
+
             </div>
 
             <div>
-                <h2>Add bookmark</h2>
-                <p>Save something worth remembering.</p>
+
+                {% if is_edit %}
+
+                    <h2>Edit bookmark</h2>
+                    <p>Update your saved bookmark details.</p>
+
+                {% else %}
+
+                    <h2>Add bookmark</h2>
+                    <p>Save something worth remembering.</p>
+
+                {% endif %}
+
             </div>
 
         </div>
@@ -39,11 +62,13 @@
                     <div class="field-label">
 
                         <label for="{{ field.id_for_label }}">
+
                             {{ field.label }}
 
                             {% if field.field.required %}
                                 <span class="required-mark">*</span>
                             {% endif %}
+
                         </label>
 
                         {% if not field.field.required %}
@@ -64,16 +89,20 @@
 
             {% endfor %}
 
-            <div class="slot-notice">
+            {% if not is_edit %}
 
-                <i class="fa-solid fa-circle-info"></i>
+                <div class="slot-notice">
 
-                <span>
-                    You have {{ available_slots }}
-                    available bookmark slot{{ available_slots|pluralize }}.
-                </span>
+                    <i class="fa-solid fa-circle-info"></i>
 
-            </div>
+                    <span>
+                        You have {{ available_slots }}
+                        available bookmark slot{{ available_slots|pluralize }}.
+                    </span>
+
+                </div>
+
+            {% endif %}
 
             <div class="bookmark-form-actions">
 
@@ -84,8 +113,17 @@
 
                 <button type="submit" class="btn-primary">
 
-                    <i class="fa-solid fa-bookmark"></i>
-                    Save bookmark
+                    {% if is_edit %}
+
+                        <i class="fa-solid fa-floppy-disk"></i>
+                        Save changes
+
+                    {% else %}
+
+                        <i class="fa-solid fa-bookmark"></i>
+                        Save bookmark
+
+                    {% endif %}
 
                 </button>
 
