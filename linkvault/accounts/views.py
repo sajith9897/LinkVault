@@ -1,7 +1,9 @@
 from django.shortcuts import render, redirect
 from .forms import SignupForm
 from django.contrib.auth.forms import AuthenticationForm
-from django.contrib.auth import login
+from django.contrib.auth import login, logout
+from django.contrib.auth.decorators import login_required
+from django.views.decorators.http import require_POST
 
 # User creation
 def signup(request):
@@ -31,3 +33,10 @@ def signin(request):
         form = AuthenticationForm()
 
     return render(request, 'accounts/login.html', {'form': form})
+
+# logout
+@login_required
+@require_POST
+def signout(request):
+    logout(request)
+    return redirect('login') 
