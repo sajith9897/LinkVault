@@ -6,6 +6,8 @@ from django.contrib.auth.decorators import login_required
 from django.views.decorators.http import require_POST
 from django.contrib import messages
 from bookmarks.models import Bookmark
+from django.contrib.auth.forms import PasswordChangeForm
+from django.contrib.auth import update_session_auth_hash
 
 # User creation
 def signup(request):
@@ -103,5 +105,38 @@ def edit_profile(request):
     return render(
         request,
         'accounts/edit_profile.html',
+        {'form': form}
+    )
+
+@login_required
+def change_password(request):
+
+    if request.method == 'POST':
+
+        form = PasswordChangeForm(
+            request.user,
+            request.POST
+        )
+
+        if form.is_valid():
+
+            user = form.save()
+
+            update_session_auth_hash(request, user)
+
+            messages.success(
+                request,
+                'Password changed successfully!'
+            )
+
+            return redirect('profile')
+
+    else:
+
+        form = PasswordChangeForm(request.user)
+
+    return render(
+        request,
+        'accounts/change_password.html',
         {'form': form}
     )
