@@ -1,0 +1,159 @@
+{% extends 'accounts/base.html' %}
+
+{% block title %}My Profile | LinkVault{% endblock %}
+
+{% block content %}
+
+<div class="profile-page">
+
+    <a href="{% url 'dashboard' %}" class="back-link">
+        <i class="fa-solid fa-arrow-left"></i>
+        Back to dashboard
+    </a>
+
+    <div class="profile-page-heading">
+        <h1>My Profile</h1>
+        <p>Manage your personal information and account.</p>
+    </div>
+
+    <section class="profile-card">
+
+        <div class="profile-card-header">
+
+            <div class="profile-avatar">
+                {{ user.username|first|upper }}
+            </div>
+
+            <div class="profile-identity">
+                <h2>{{ user.username|capfirst }}</h2>
+                <p>LinkVault member</p>
+
+                <span class="account-status">
+                    <i class="fa-solid fa-circle"></i>
+                    Active account
+                </span>
+            </div>
+
+            <a href="{% url 'edit_profile' %}" class="btn-primary">
+                <i class="fa-solid fa-pen"></i>
+                Edit profile
+            </a>
+
+        </div>
+
+        <div class="profile-details">
+
+            <h3>Personal information</h3>
+
+            <div class="profile-detail-grid">
+
+                <div class="profile-detail-item">
+
+                    <i class="fa-regular fa-user"></i>
+
+                    <div>
+                        <span>Username</span>
+                        <h4>{{ user.username }}</h4>
+                    </div>
+
+                </div>
+
+                <div class="profile-detail-item">
+
+                    <i class="fa-regular fa-envelope"></i>
+
+                    <div>
+                        <span>Email address</span>
+                        <h4>{{ user.email|default:"Not provided" }}</h4>
+                    </div>
+
+                </div>
+
+                <div class="profile-detail-item">
+
+                    <i class="fa-regular fa-calendar"></i>
+
+                    <div>
+                        <span>Member since</span>
+                        <h4>{{ user.date_joined|date:"d F Y" }}</h4>
+                    </div>
+
+                </div>
+
+                <div class="profile-detail-item">
+
+                    <i class="fa-regular fa-clock"></i>
+
+                    <div>
+                        <span>Last login</span>
+                        <h4>{{ user.last_login|date:"d M Y, h:i A" }}</h4>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <h2 class="profile-section-title">Vault overview</h2>
+
+    <div class="stats-grid">
+
+        <div class="stat-card">
+
+            <i class="fa-solid fa-bookmark"></i>
+
+            <p>Saved links</p>
+
+            <h2>{{ total_bookmarks }}</h2>
+
+        </div>
+
+        <div class="stat-card">
+
+            <i class="fa-solid fa-layer-group"></i>
+
+            <p>Available slots</p>
+
+            <h2>{{ available_slots }}</h2>
+
+        </div>
+
+        <div class="stat-card">
+
+            <i class="fa-solid fa-chart-pie"></i>
+
+            <p>Vault usage</p>
+
+            <h2>{{ usage_percentage|floatformat:0 }}%</h2>
+
+        </div>
+
+    </div>
+
+
+    <h2 class="profile-section-title">Account security</h2>
+
+    <section class="security-card">
+
+        <div class="security-icon">
+            <i class="fa-solid fa-shield-halved"></i>
+        </div>
+
+        <div class="security-info">
+            <h3>Password</h3>
+            <p>Keep your account secure with a strong password.</p>
+        </div>
+
+        <button type="button" class="secondary-btn">
+            Change password
+        </button>
+
+    </section>
+
+</div>
+
+{% endblock %}
