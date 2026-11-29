@@ -82,6 +82,63 @@
 
     </nav>
 
+    {% if messages %}
+
+<div class="toast-container">
+
+    {% for message in messages %}
+
+        <div class="toast {{ message.tags }}" role="alert">
+
+            <div class="toast-icon">
+
+                {% if message.tags == 'success' %}
+
+                    <i class="fa-solid fa-circle-check"></i>
+
+                {% elif message.tags == 'error' %}
+
+                    <i class="fa-solid fa-circle-exclamation"></i>
+
+                {% elif message.tags == 'warning' %}
+
+                    <i class="fa-solid fa-triangle-exclamation"></i>
+
+                {% else %}
+
+                    <i class="fa-solid fa-circle-info"></i>
+
+                {% endif %}
+
+            </div>
+
+            <div class="toast-content">
+
+                <h4>{{ message.tags|capfirst }}</h4>
+
+                <p>{{ message }}</p>
+
+            </div>
+
+            <button type="button"
+                    class="toast-close"
+                    aria-label="Close notification"
+                    onclick="dismissToast(this.parentElement)">
+
+                <i class="fa-solid fa-xmark"></i>
+
+            </button>
+
+            <div class="toast-progress"></div>
+
+        </div>
+
+    {% endfor %}
+
+</div>
+
+{% endif %}
+
     <main class="container">
 
         {% block content %}
@@ -140,6 +197,25 @@
     function closeLogoutModal() {
         document.getElementById('logoutModal').close();
     }
+
+
+    function dismissToast(toast) {
+
+        toast.classList.add('toast-hide');
+
+        setTimeout(function () {
+            toast.remove();
+        }, 300);
+
+    }
+
+    document.querySelectorAll('.toast').forEach(function (toast) {
+
+        setTimeout(function () {
+            dismissToast(toast);
+        }, 5000);
+
+    });
 
 </script>
 
