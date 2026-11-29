@@ -1,0 +1,84 @@
+{% extends 'accounts/base.html' %}
+
+{% block title %}Edit Profile | LinkVault{% endblock %}
+
+{% block content %}
+
+<div class="edit-profile-layout">
+
+    <a href="{% url 'profile' %}" class="back-link">
+        <i class="fa-solid fa-arrow-left"></i>
+        Back to profile
+    </a>
+
+    <div class="edit-profile-card">
+
+        <div class="edit-profile-header">
+
+            <div class="profile-avatar">
+                {{ user.username|first|upper }}
+            </div>
+
+            <h1>Edit Profile</h1>
+
+            <p>Update your personal account information.</p>
+
+        </div>
+
+        <form method="POST">
+
+            {% csrf_token %}
+
+            {{ form.non_field_errors }}
+
+            {% for field in form %}
+
+                <div class="form-group">
+
+                    <label for="{{ field.id_for_label }}">
+                        {{ field.label }}
+                        <span class="required-mark">*</span>
+                    </label>
+
+                    {{ field }}
+
+                    {% for error in field.errors %}
+                        <p class="field-error">{{ error }}</p>
+                    {% endfor %}
+
+                </div>
+
+            {% endfor %}
+
+            <div class="profile-edit-notice">
+
+                <i class="fa-solid fa-circle-info"></i>
+
+                <p>
+                    Updating your username or email will not
+                    affect your saved bookmarks.
+                </p>
+
+            </div>
+
+            <div class="edit-profile-actions">
+
+                <a href="{% url 'profile' %}"
+                   class="profile-cancel-btn">
+                    Cancel
+                </a>
+
+                <button type="submit" class="btn-primary">
+                    <i class="fa-solid fa-check"></i>
+                    Save changes
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+{% endblock %}
