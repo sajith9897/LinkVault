@@ -1,10 +1,12 @@
-from django.shortcuts import render, redirect
+from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
 from .models import Bookmark
 from .forms import BookmarkForm
 from django.contrib import messages
 from django.db import transaction
 from django.contrib.auth.models import User
+from django.views.decorators.http import require_POST
+
 
 
 @login_required
@@ -95,3 +97,67 @@ def add_bookmark(request):
         'bookmarks/bookmark_form.html',
         context
     )
+
+
+@login_required
+def edit_bookmark(request, pk):
+
+    bookmark = get_object_or_404(
+        Bookmark,
+        pk=pk,
+        user=request.user
+    )
+
+    if request.method == 'POST':
+
+        form = BookmarkForm(
+            request.POST,
+            instance=bookmark
+        )
+
+        if form.is_valid():
+
+            form.save()
+
+            messages.success(
+                request,
+                'Bookmark updated successfully!'
+            )
+
+            return redirect('dashboard')
+
+    else:
+
+        form = BookmarkForm(instance=bookmark)
+
+    context = {
+        'form': form,
+        'bookmark': bookmark,
+        'is_edit': True,
+    }
+
+    return render(
+        request,
+        'bookmarks/bookmark_form.html',
+        context
+    )
+
+
+@login_required
+@require_POST
+def delete_bookmark(request, pk):
+
+    bookmark = get_object_or_404(
+        Bookmark,
+        pk=pk,
+        user=request.user
+    )
+
+    bookmark.delete()
+
+    messages.success(
+        request,
+        'Bookmark deleted successfully!'
+    )
+
+    return redirect('dashboard')
