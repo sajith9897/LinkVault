@@ -1,0 +1,88 @@
+{% extends 'accounts/base.html' %}
+
+{% block title %}Sign Up | LinkVault{% endblock %}
+
+{% block content %}
+
+<div class="auth-layout">
+
+    <section class="auth-intro">
+
+        <span class="eyebrow">YOUR DIGITAL VAULT</span>
+
+        <h1>Save smarter.<br>Find faster.</h1>
+
+        <p>One secure space for everything worth remembering.</p>
+
+        <div class="features">
+
+            <p>
+                <i class="fa-solid fa-bookmark"></i>
+                Organize your favourite links
+            </p>
+
+            <p>
+                <i class="fa-solid fa-note-sticky"></i>
+                Save personal notes
+            </p>
+
+            <p>
+                <i class="fa-solid fa-lock"></i>
+                Access your private collection
+            </p>
+
+        </div>
+
+    </section>
+
+    <section class="auth-card">
+
+        <h2>Create account</h2>
+
+        <p class="subtitle">
+            Start building your personal vault.
+        </p>
+
+        <form method="POST">
+
+            {% csrf_token %}
+
+            {{ form.non_field_errors }}
+
+            {% for field in form %}
+
+                <div class="form-group">
+
+                    <label for="{{ field.id_for_label }}">
+                        {{ field.label }}
+                    </label>
+
+                    {{ field }}
+
+                    {% for error in field.errors %}
+                        <p class="field-error">
+                            {{ error }}
+                        </p>
+                    {% endfor %}
+
+                </div>
+
+            {% endfor %}
+
+            <button type="submit" class="btn-primary auth-btn">
+                Create account
+                <i class="fa-solid fa-arrow-right"></i>
+            </button>
+
+        </form>
+
+        <p class="auth-bottom">
+            Already a member?
+            <a href="/accounts/login/">Sign in</a>
+        </p>
+
+    </section>
+
+</div>
+
+{% endblock %}
