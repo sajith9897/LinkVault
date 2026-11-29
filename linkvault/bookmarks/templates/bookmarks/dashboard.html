@@ -1,0 +1,225 @@
+{% extends 'accounts/base.html' %}
+
+{% block title %}Dashboard | LinkVault{% endblock %}
+
+{% block content %}
+
+<div class="dashboard">
+
+    <!-- Welcome Section -->
+
+    <section class="dashboard-header">
+
+        <span class="eyebrow">
+            YOUR PERSONAL WORKSPACE
+        </span>
+
+        <h1>Welcome back, {{ user.username }}.</h1>
+
+        <p>Everything worth saving, in one place.</p>
+
+    </section>
+
+
+    <!-- Statistics Cards -->
+
+    <section class="stats-grid">
+
+        <div class="stat-card">
+
+            <i class="fa-solid fa-bookmark stat-icon"></i>
+
+            <p>Saved links</p>
+
+            <h2>{{ total_bookmarks }}</h2>
+
+        </div>
+
+        <div class="stat-card">
+
+            <i class="fa-solid fa-layer-group stat-icon"></i>
+
+            <p>Available slots</p>
+
+            <h2>{{ available_slots }}</h2>
+
+        </div>
+
+        <div class="stat-card">
+
+            <i class="fa-solid fa-chart-pie stat-icon"></i>
+
+            <p>Vault usage</p>
+
+            <h2>{{ usage_percentage|floatformat:0 }}%</h2>
+
+        </div>
+
+    </section>
+
+
+    <!-- Vault Capacity -->
+
+    <section class="capacity-card">
+
+        <div class="capacity-header">
+
+            <h3>Vault capacity</h3>
+
+            <span>
+                {{ total_bookmarks }} of {{ max_bookmarks }} bookmarks
+            </span>
+
+        </div>
+
+        <progress
+            class="capacity-progress"
+            value="{{ total_bookmarks }}"
+            max="{{ max_bookmarks }}">
+        </progress>
+
+        {% if total_bookmarks >= max_bookmarks %}
+
+            <p class="capacity-warning">
+                <i class="fa-solid fa-circle-exclamation"></i>
+                Your vault is full.
+            </p>
+
+        {% endif %}
+
+    </section>
+
+
+    <!-- Bookmark Toolbar -->
+
+    <section class="bookmark-toolbar">
+
+        <h2>My bookmarks</h2>
+
+        <a href="{% url 'add_bookmark' %}" class="btn-primary">
+            <i class="fa-solid fa-plus"></i>
+            Add bookmark
+        </a>
+
+    </section>
+
+
+    <!-- Search Bar -->
+
+    <form method="GET" class="search-form">
+
+        <i class="fa-solid fa-magnifying-glass"></i>
+
+        <input
+            type="search"
+            name="q"
+            placeholder="Search by title or URL..."
+            value="{{ request.GET.q }}">
+
+        <button type="submit" class="btn-primary">
+            Search
+        </button>
+
+    </form>
+
+
+    <!-- Bookmark Collection -->
+
+    <section class="bookmark-grid">
+
+        {% for bookmark in bookmarks %}
+
+            <article class="bookmark-card">
+
+                <div class="bookmark-header">
+
+                    <div class="bookmark-icon">
+                        <i class="fa-solid fa-link"></i>
+                    </div>
+
+                    <div class="bookmark-info">
+
+                        <h3>{{ bookmark.title }}</h3>
+
+                        <a href="{{ bookmark.url }}"
+                           target="_blank"
+                           rel="noopener noreferrer">
+
+                            {{ bookmark.url }}
+
+                        </a>
+
+                    </div>
+
+                </div>
+
+                <p class="bookmark-description">
+
+                    {{ bookmark.description|default:"No description added." }}
+
+                </p>
+
+                <div class="bookmark-footer">
+
+                    <span class="bookmark-date">
+
+                        <i class="fa-regular fa-clock"></i>
+
+                        {{ bookmark.created_at|date:"d M Y, h:i A" }}
+
+                    </span>
+
+                    <div class="bookmark-actions">
+
+                        <button type="button"
+                                class="edit-btn"
+                                aria-label="Edit bookmark">
+
+                            <i class="fa-solid fa-pen"></i>
+
+                        </button>
+
+                        <button type="button"
+                                class="delete-btn"
+                                aria-label="Delete bookmark">
+
+                            <i class="fa-solid fa-trash"></i>
+
+                        </button>
+
+                    </div>
+
+                </div>
+
+            </article>
+
+        {% empty %}
+
+            <a href="{% url 'add_bookmark' %}" class="btn-primary">
+                <i class="fa-solid fa-plus"></i>
+                Add your first bookmark
+            </a>
+
+                <h2>Your vault is empty</h2>
+
+                <p>
+                    Save your first bookmark and start
+                    building your collection.
+                </p>
+
+                <button type="button" class="btn-primary">
+
+                    <i class="fa-solid fa-plus"></i>
+                    Add your first bookmark
+
+                </button>
+
+            </div>
+
+        {% endfor %}
+
+    </section>
+
+</div>
+
+{% endblock %}
