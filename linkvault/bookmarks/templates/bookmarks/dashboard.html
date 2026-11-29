@@ -81,8 +81,11 @@
         {% if total_bookmarks >= max_bookmarks %}
 
             <p class="capacity-warning">
+
                 <i class="fa-solid fa-circle-exclamation"></i>
+
                 Your vault is full.
+
             </p>
 
         {% endif %}
@@ -97,8 +100,11 @@
         <h2>My bookmarks</h2>
 
         <a href="{% url 'add_bookmark' %}" class="btn-primary">
+
             <i class="fa-solid fa-plus"></i>
+
             Add bookmark
+
         </a>
 
     </section>
@@ -114,13 +120,38 @@
             type="search"
             name="q"
             placeholder="Search by title or URL..."
-            value="{{ request.GET.q }}">
+            value="{{ query }}"
+            aria-label="Search bookmarks">
 
         <button type="submit" class="btn-primary">
             Search
         </button>
 
     </form>
+
+
+    <!-- Search Results Information -->
+
+    {% if query %}
+
+        <div class="search-results-info">
+
+            <p>
+                {{ search_count }} bookmark{{ search_count|pluralize }}
+                found for "{{ query }}"
+            </p>
+
+            <a href="{% url 'dashboard' %}">
+
+                <i class="fa-solid fa-xmark"></i>
+
+                Clear search
+
+            </a>
+
+        </div>
+
+    {% endif %}
 
 
     <!-- Bookmark Collection -->
@@ -134,7 +165,9 @@
                 <div class="bookmark-header">
 
                     <div class="bookmark-icon">
+
                         <i class="fa-solid fa-link"></i>
+
                     </div>
 
                     <div class="bookmark-info">
@@ -153,11 +186,17 @@
 
                 </div>
 
+
+                <!-- Bookmark Description -->
+
                 <p class="bookmark-description">
 
                     {{ bookmark.description|default:"No description added." }}
 
                 </p>
+
+
+                <!-- Bookmark Footer -->
 
                 <div class="bookmark-footer">
 
@@ -169,14 +208,18 @@
 
                     </span>
 
+
+                    <!-- Bookmark Actions -->
+
                     <div class="bookmark-actions">
-                        
+
                         <a href="{% url 'edit_bookmark' bookmark.pk %}"
-                            class="edit-btn"
-                            title="Edit bookmark"
-                            aria-label="Edit bookmark">
-                        
+                           class="edit-btn"
+                           title="Edit bookmark"
+                           aria-label="Edit bookmark">
+
                             <i class="fa-solid fa-pen"></i>
+
                         </a>
 
                         <button type="button"
@@ -203,8 +246,12 @@
 
                 {% if query %}
 
+                    <!-- No Search Results -->
+
                     <div class="empty-state-icon">
+
                         <i class="fa-solid fa-magnifying-glass"></i>
+
                     </div>
 
                     <h2>No such bookmark found</h2>
@@ -219,14 +266,21 @@
                     </p>
 
                     <a href="{% url 'dashboard' %}" class="btn-primary">
+
                         <i class="fa-solid fa-rotate-right"></i>
+
                         Clear search
+
                     </a>
 
                 {% else %}
 
+                    <!-- Empty Vault -->
+
                     <div class="empty-state-icon">
+
                         <i class="fa-regular fa-bookmark"></i>
+
                     </div>
 
                     <h2>Your vault is empty</h2>
@@ -237,8 +291,11 @@
                     </p>
 
                     <a href="{% url 'add_bookmark' %}" class="btn-primary">
+
                         <i class="fa-solid fa-plus"></i>
+
                         Add your first bookmark
+
                     </a>
 
                 {% endif %}
@@ -249,111 +306,146 @@
 
     </section>
 
+
+    <!-- Pagination -->
+
     {% if page_obj.paginator.count > 0 %}
 
-    <div class="pagination-container">
+        <div class="pagination-container">
 
-        <p class="pagination-info">
+            <p class="pagination-info">
 
-            Showing {{ page_obj.start_index }}
-            – {{ page_obj.end_index }}
-            of {{ page_obj.paginator.count }} bookmarks
+                Showing {{ page_obj.start_index }}
+                – {{ page_obj.end_index }}
+                of {{ page_obj.paginator.count }} bookmarks
 
-        </p>
+            </p>
 
-        {% if page_obj.has_other_pages %}
+            {% if page_obj.has_other_pages %}
 
-            <nav class="pagination" aria-label="Bookmark pages">
-
-                {% if page_obj.has_previous %}
-
-                    <a href="?page={{ page_obj.previous_page_number }}&amp;q={{ query|urlencode }}"
-                       class="page-link">
-
-                        <i class="fa-solid fa-chevron-left"></i>
-                        Previous
-
-                    </a>
-
-                {% else %}
-
-                    <span class="page-link disabled">
-                        <i class="fa-solid fa-chevron-left"></i>
-                        Previous
-                    </span>
-
-                {% endif %}
+                <nav class="pagination" aria-label="Bookmark pages">
 
 
-                {% for num in page_obj.paginator.page_range %}
+                    <!-- Previous Button -->
 
-                    {% if page_obj.number == num %}
+                    {% if page_obj.has_previous %}
 
-                        <span class="page-link active"
-                              aria-current="page">
-                            {{ num }}
-                        </span>
-
-                    {% else %}
-
-                        <a href="?page={{ num }}&amp;q={{ query|urlencode }}"
+                        <a href="?page={{ page_obj.previous_page_number }}&amp;q={{ query|urlencode }}"
                            class="page-link">
 
-                            {{ num }}
+                            <i class="fa-solid fa-chevron-left"></i>
+
+                            Previous
 
                         </a>
 
+                    {% else %}
+
+                        <span class="page-link disabled">
+
+                            <i class="fa-solid fa-chevron-left"></i>
+
+                            Previous
+
+                        </span>
+
                     {% endif %}
 
-                {% endfor %}
+
+                    <!-- Page Numbers -->
+
+                    {% for num in page_obj.paginator.page_range %}
+
+                        {% if page_obj.number == num %}
+
+                            <span class="page-link active"
+                                  aria-current="page">
+
+                                {{ num }}
+
+                            </span>
+
+                        {% else %}
+
+                            <a href="?page={{ num }}&amp;q={{ query|urlencode }}"
+                               class="page-link">
+
+                                {{ num }}
+
+                            </a>
+
+                        {% endif %}
+
+                    {% endfor %}
 
 
-                {% if page_obj.has_next %}
+                    <!-- Next Button -->
 
-                    <a href="?page={{ page_obj.next_page_number }}&amp;q={{ query|urlencode }}"
-                       class="page-link">
+                    {% if page_obj.has_next %}
 
-                        Next
-                        <i class="fa-solid fa-chevron-right"></i>
+                        <a href="?page={{ page_obj.next_page_number }}&amp;q={{ query|urlencode }}"
+                           class="page-link">
 
-                    </a>
+                            Next
 
-                {% else %}
+                            <i class="fa-solid fa-chevron-right"></i>
 
-                    <span class="page-link disabled">
-                        Next
-                        <i class="fa-solid fa-chevron-right"></i>
-                    </span>
+                        </a>
 
-                {% endif %}
+                    {% else %}
 
-            </nav>
+                        <span class="page-link disabled">
 
-            <p class="pagination-page-count">
-                Page {{ page_obj.number }}
-                of {{ page_obj.paginator.num_pages }}
-            </p>
+                            Next
 
-        {% endif %}
+                            <i class="fa-solid fa-chevron-right"></i>
 
-    </div>
+                        </span>
 
-{% endif %}
+                    {% endif %}
+
+                </nav>
+
+
+                <!-- Page Count -->
+
+                <p class="pagination-page-count">
+
+                    Page {{ page_obj.number }}
+                    of {{ page_obj.paginator.num_pages }}
+
+                </p>
+
+            {% endif %}
+
+        </div>
+
+    {% endif %}
 
 </div>
 
-<dialog id="deleteModal" class="delete-modal">
+
+<!-- Delete Confirmation Modal -->
+
+<dialog id="deleteModal"
+        class="delete-modal"
+        aria-labelledby="deleteModalHeading">
 
     <div class="delete-modal-icon">
+
         <i class="fa-solid fa-trash"></i>
+
     </div>
 
-    <h2>Delete bookmark?</h2>
+    <h2 id="deleteModalHeading">Delete bookmark?</h2>
 
     <p>
+
         Are you sure you want to delete
         <strong id="deleteBookmarkTitle"></strong>?
+
         This action cannot be undone.
+
     </p>
 
     <div class="delete-modal-actions">
@@ -373,33 +465,19 @@
             <button type="submit" class="confirm-delete-btn">
 
                 <i class="fa-solid fa-trash"></i>
+
                 Delete bookmark
 
             </button>
 
         </form>
 
-        {% if query %}
-
-            <div class="search-results-info">
-
-                <p>
-                    {{ search_count }} bookmark{{ search_count|pluralize }}
-                    found for "{{ query }}"
-                </p>
-
-                <a href="{% url 'dashboard' %}">
-                    <i class="fa-solid fa-xmark"></i>
-                    Clear search
-                </a>
-
-            </div>
-
-        {% endif %}
-
     </div>
 
 </dialog>
+
+
+<!-- Delete Modal JavaScript -->
 
 <script>
 
@@ -425,4 +503,5 @@
     }
 
 </script>
+
 {% endblock %}
