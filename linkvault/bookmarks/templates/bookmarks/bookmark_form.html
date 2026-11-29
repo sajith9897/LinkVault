@@ -1,0 +1,100 @@
+{% extends 'accounts/base.html' %}
+
+{% block title %}Add Bookmark | LinkVault{% endblock %}
+
+{% block content %}
+
+<div class="bookmark-form-layout">
+
+    <a href="{% url 'dashboard' %}" class="back-link">
+        <i class="fa-solid fa-arrow-left"></i>
+        Back to dashboard
+    </a>
+
+    <section class="bookmark-form-card">
+
+        <div class="form-header">
+
+            <div class="form-header-icon">
+                <i class="fa-solid fa-bookmark"></i>
+            </div>
+
+            <div>
+                <h2>Add bookmark</h2>
+                <p>Save something worth remembering.</p>
+            </div>
+
+        </div>
+
+        <form method="POST">
+
+            {% csrf_token %}
+
+            {{ form.non_field_errors }}
+
+            {% for field in form %}
+
+                <div class="form-group">
+
+                    <div class="field-label">
+
+                        <label for="{{ field.id_for_label }}">
+                            {{ field.label }}
+
+                            {% if field.field.required %}
+                                <span class="required-mark">*</span>
+                            {% endif %}
+                        </label>
+
+                        {% if not field.field.required %}
+                            <span class="optional-label">
+                                Optional
+                            </span>
+                        {% endif %}
+
+                    </div>
+
+                    {{ field }}
+
+                    {% for error in field.errors %}
+                        <p class="field-error">{{ error }}</p>
+                    {% endfor %}
+
+                </div>
+
+            {% endfor %}
+
+            <div class="slot-notice">
+
+                <i class="fa-solid fa-circle-info"></i>
+
+                <span>
+                    You have {{ available_slots }}
+                    available bookmark slot{{ available_slots|pluralize }}.
+                </span>
+
+            </div>
+
+            <div class="bookmark-form-actions">
+
+                <a href="{% url 'dashboard' %}"
+                   class="secondary-btn">
+                    Cancel
+                </a>
+
+                <button type="submit" class="btn-primary">
+
+                    <i class="fa-solid fa-bookmark"></i>
+                    Save bookmark
+
+                </button>
+
+            </div>
+
+        </form>
+
+    </section>
+
+</div>
+
+{% endblock %}
