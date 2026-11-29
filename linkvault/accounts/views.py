@@ -1,5 +1,5 @@
 from django.shortcuts import render, redirect
-from .forms import SignupForm
+from .forms import SignupForm, EditProfileForm
 from django.contrib.auth.forms import AuthenticationForm
 from django.contrib.auth import login, logout
 from django.contrib.auth.decorators import login_required
@@ -73,4 +73,35 @@ def profile(request):
         request,
         'accounts/profile.html',
         context
+    )
+
+@login_required
+def edit_profile(request):
+
+    if request.method == 'POST':
+
+        form = EditProfileForm(
+            request.POST,
+            instance=request.user
+        )
+
+        if form.is_valid():
+
+            form.save()
+
+            messages.success(
+                request,
+                'Profile updated successfully!'
+            )
+
+            return redirect('profile')
+
+    else:
+
+        form = EditProfileForm(instance=request.user)
+
+    return render(
+        request,
+        'accounts/edit_profile.html',
+        {'form': form}
     )
