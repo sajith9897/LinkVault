@@ -4,6 +4,7 @@ from django.contrib.auth.forms import AuthenticationForm
 from django.contrib.auth import login, logout
 from django.contrib.auth.decorators import login_required
 from django.views.decorators.http import require_POST
+from django.contrib import messages
 
 # User creation
 def signup(request):
@@ -38,5 +39,9 @@ def signin(request):
 @login_required
 @require_POST
 def signout(request):
+
     logout(request)
-    return redirect('login') 
+
+    messages.success(request, 'Successfully logged out!')
+
+    return redirect('login')    
