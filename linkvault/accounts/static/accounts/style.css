@@ -1652,3 +1652,158 @@ footer {
 .bookmark-form-actions {
     margin-top: 25px;
 }
+
+/* =========================
+   Delete Confirmation Modal
+========================= */
+
+.delete-modal {
+    position: fixed;
+    inset: 0;
+    margin: auto;
+
+    width: 90%;
+    max-width: 420px;
+
+    padding: 35px;
+
+    background: linear-gradient(
+        145deg,
+        #21151d,
+        #111116
+    );
+
+    color: var(--text);
+
+    border: 1px solid #ef444440;
+    border-radius: 22px;
+
+    text-align: center;
+
+    box-shadow: 0 0 50px #ef444415;
+
+    animation: deleteModalEnter 0.25s ease;
+}
+
+
+/* Background Blur */
+
+.delete-modal::backdrop {
+    background: #00000090;
+    backdrop-filter: blur(6px);
+}
+
+
+/* Delete Icon */
+
+.delete-modal-icon {
+    width: 75px;
+    height: 75px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    margin: 0 auto 22px;
+
+    background: #ef444420;
+    color: #f87171;
+
+    border: 1px solid #ef444440;
+    border-radius: 50%;
+
+    font-size: 30px;
+}
+
+
+/* Modal Content */
+
+.delete-modal h2 {
+    font-size: 24px;
+    margin-bottom: 15px;
+}
+
+.delete-modal p {
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.8;
+
+    overflow-wrap: anywhere;
+}
+
+.delete-modal strong {
+    color: var(--text);
+}
+
+
+/* Modal Buttons */
+
+.delete-modal-actions {
+    display: flex;
+    gap: 12px;
+
+    margin-top: 28px;
+}
+
+.delete-modal-actions > * {
+    flex: 1;
+    min-width: 0;
+}
+
+.confirm-delete-btn {
+    width: 100%;
+    padding: 14px 12px;
+
+    background: linear-gradient(
+        135deg,
+        #ef4444,
+        #dc2626
+    );
+
+    color: white;
+
+    border: none;
+    border-radius: 10px;
+
+    font-size: 13px;
+    font-weight: 600;
+
+    cursor: pointer;
+
+    transition: 0.3s ease;
+}
+
+.confirm-delete-btn:hover {
+    box-shadow: 0 0 20px #ef444450;
+    transform: translateY(-2px);
+}
+
+
+/* Popup Animation */
+
+@keyframes deleteModalEnter {
+
+    from {
+        opacity: 0;
+        transform: scale(0.92);
+    }
+
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+
+/* Mobile Responsive */
+
+@media (max-width: 480px) {
+
+    .delete-modal {
+        padding: 25px;
+    }
+
+    .delete-modal-actions {
+        flex-direction: column;
+    }
+}
