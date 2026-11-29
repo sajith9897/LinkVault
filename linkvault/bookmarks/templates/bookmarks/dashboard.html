@@ -199,30 +199,146 @@
 
         {% empty %}
 
-            <a href="{% url 'add_bookmark' %}" class="btn-primary">
-                <i class="fa-solid fa-plus"></i>
-                Add your first bookmark
-            </a>
+            <div class="empty-state">
 
-                <h2>Your vault is empty</h2>
+                {% if query %}
 
-                <p>
-                    Save your first bookmark and start
-                    building your collection.
-                </p>
+                    <div class="empty-state-icon">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                    </div>
 
-                <button type="button" class="btn-primary">
+                    <h2>No such bookmark found</h2>
 
-                    <i class="fa-solid fa-plus"></i>
-                    Add your first bookmark
+                    <p>
+                        We couldn't find any bookmarks matching
+                        "{{ query }}".
+                    </p>
 
-                </button>
+                    <p>
+                        Try searching with a different title or URL.
+                    </p>
+
+                    <a href="{% url 'dashboard' %}" class="btn-primary">
+                        <i class="fa-solid fa-rotate-right"></i>
+                        Clear search
+                    </a>
+
+                {% else %}
+
+                    <div class="empty-state-icon">
+                        <i class="fa-regular fa-bookmark"></i>
+                    </div>
+
+                    <h2>Your vault is empty</h2>
+
+                    <p>
+                        Save your first bookmark and start
+                        building your collection.
+                    </p>
+
+                    <a href="{% url 'add_bookmark' %}" class="btn-primary">
+                        <i class="fa-solid fa-plus"></i>
+                        Add your first bookmark
+                    </a>
+
+                {% endif %}
 
             </div>
 
         {% endfor %}
 
     </section>
+
+    {% if page_obj.paginator.count > 0 %}
+
+    <div class="pagination-container">
+
+        <p class="pagination-info">
+
+            Showing {{ page_obj.start_index }}
+            – {{ page_obj.end_index }}
+            of {{ page_obj.paginator.count }} bookmarks
+
+        </p>
+
+        {% if page_obj.has_other_pages %}
+
+            <nav class="pagination" aria-label="Bookmark pages">
+
+                {% if page_obj.has_previous %}
+
+                    <a href="?page={{ page_obj.previous_page_number }}&amp;q={{ query|urlencode }}"
+                       class="page-link">
+
+                        <i class="fa-solid fa-chevron-left"></i>
+                        Previous
+
+                    </a>
+
+                {% else %}
+
+                    <span class="page-link disabled">
+                        <i class="fa-solid fa-chevron-left"></i>
+                        Previous
+                    </span>
+
+                {% endif %}
+
+
+                {% for num in page_obj.paginator.page_range %}
+
+                    {% if page_obj.number == num %}
+
+                        <span class="page-link active"
+                              aria-current="page">
+                            {{ num }}
+                        </span>
+
+                    {% else %}
+
+                        <a href="?page={{ num }}&amp;q={{ query|urlencode }}"
+                           class="page-link">
+
+                            {{ num }}
+
+                        </a>
+
+                    {% endif %}
+
+                {% endfor %}
+
+
+                {% if page_obj.has_next %}
+
+                    <a href="?page={{ page_obj.next_page_number }}&amp;q={{ query|urlencode }}"
+                       class="page-link">
+
+                        Next
+                        <i class="fa-solid fa-chevron-right"></i>
+
+                    </a>
+
+                {% else %}
+
+                    <span class="page-link disabled">
+                        Next
+                        <i class="fa-solid fa-chevron-right"></i>
+                    </span>
+
+                {% endif %}
+
+            </nav>
+
+            <p class="pagination-page-count">
+                Page {{ page_obj.number }}
+                of {{ page_obj.paginator.num_pages }}
+            </p>
+
+        {% endif %}
+
+    </div>
+
+{% endif %}
 
 </div>
 
@@ -262,6 +378,24 @@
             </button>
 
         </form>
+
+        {% if query %}
+
+            <div class="search-results-info">
+
+                <p>
+                    {{ search_count }} bookmark{{ search_count|pluralize }}
+                    found for "{{ query }}"
+                </p>
+
+                <a href="{% url 'dashboard' %}">
+                    <i class="fa-solid fa-xmark"></i>
+                    Clear search
+                </a>
+
+            </div>
+
+        {% endif %}
 
     </div>
 
