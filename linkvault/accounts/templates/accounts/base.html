@@ -17,7 +17,7 @@
 
     <nav class="navbar">
 
-        <a href="/" class="logo">
+        <a href="{% url 'dashboard' %}" class="logo">
             <i class="fa-solid fa-bookmark"></i>
             Link<span>Vault</span>
         </a>
@@ -51,13 +51,16 @@
                             Your Activity
                         </a>
 
-                        <form method="POST" action="/accounts/logout/">
-                            {% csrf_token %}
+                        <form method="POST" action="{% url 'logout' %}">
 
-                            <button type="submit" class="logout-btn">
-                                <i class="fa-solid fa-right-from-bracket"></i>
-                                Logout
+                            {% csrf_token %}
+                            
+                            <button type="button" 
+                                    class="logout-btn" 
+                                    onclick="openLogoutModal()">
+                                <i class="fa-solid fa-right-from-bracket"></i>Logout
                             </button>
+
                         </form>
 
                     </div>
@@ -89,6 +92,58 @@
     <footer>
         <p>&copy; {% now "Y" %} LinkVault. All rights reserved.</p>
     </footer>
+
+
+    {% if user.is_authenticated %}
+
+<dialog id="logoutModal" class="logout-modal">
+
+    <!-- <div class="logout-icon">
+        <i class="fa-solid fa-right-from-bracket"></i>
+    </div> -->
+
+    <h2>Confirm logout</h2>
+
+    <p>
+        Are you sure you want to log out
+        of your LinkVault account?
+    </p>
+
+    <div class="modal-actions">
+
+        <button type="button"
+                class="cancel-btn"
+                onclick="closeLogoutModal()">
+            Cancel
+        </button>
+
+        <form method="POST" action="{% url 'logout' %}">
+
+            {% csrf_token %}
+
+            <button type="submit" class="confirm-logout">
+                Logout
+            </button>
+
+        </form>
+
+    </div>
+
+</dialog>
+
+<script>
+
+    function openLogoutModal() {
+        document.getElementById('logoutModal').showModal();
+    }
+
+    function closeLogoutModal() {
+        document.getElementById('logoutModal').close();
+    }
+
+</script>
+
+{% endif %}
 
 </body>
 </html>
