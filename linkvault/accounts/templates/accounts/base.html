@@ -1,0 +1,94 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{% block title %}LinkVault{% endblock %}</title>
+
+    <link rel="stylesheet" href="{% static 'accounts/style.css' %}">
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+</head>
+
+<body>
+
+    <nav class="navbar">
+
+        <a href="/" class="logo">
+            <i class="fa-solid fa-bookmark"></i>
+            Link<span>Vault</span>
+        </a>
+
+        {% if user.is_authenticated %}
+
+            <div class="nav-right">
+
+                <a href="/">Dashboard</a>
+
+                <details class="profile-menu">
+
+                    <summary class="profile-icon">
+                        <i class="fa-regular fa-user"></i>
+                    </summary>
+
+                    <div class="dropdown">
+
+                        <div class="profile-info">
+                            <h4>{{ user.username }}</h4>
+                            <p>{{ user.email }}</p>
+                        </div>
+
+                        <a href="#">
+                            <i class="fa-regular fa-user"></i>
+                            My Profile
+                        </a>
+
+                        <a href="#">
+                            <i class="fa-solid fa-clock-rotate-left"></i>
+                            Your Activity
+                        </a>
+
+                        <form method="POST" action="/accounts/logout/">
+                            {% csrf_token %}
+
+                            <button type="submit" class="logout-btn">
+                                <i class="fa-solid fa-right-from-bracket"></i>
+                                Logout
+                            </button>
+                        </form>
+
+                    </div>
+
+                </details>
+
+            </div>
+
+        {% else %}
+
+            <div class="nav-right">
+                <a href="/accounts/login/">Login</a>
+                <a href="{% url 'signup' %}" class="btn-primary">
+                    Sign up
+                </a>
+            </div>
+
+        {% endif %}
+
+    </nav>
+
+    <main class="container">
+
+        {% block content %}
+        {% endblock %}
+
+    </main>
+
+    <footer>
+        <p>&copy; {% now "Y" %} LinkVault. All rights reserved.</p>
+    </footer>
+
+</body>
+</html>
