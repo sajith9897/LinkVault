@@ -5,9 +5,10 @@ from django.contrib.auth import login, logout
 from django.contrib.auth.decorators import login_required
 from django.views.decorators.http import require_POST
 from django.contrib import messages
-from bookmarks.models import Bookmark
+from bookmarks.models import Bookmark, Activity
 from django.contrib.auth.forms import PasswordChangeForm
 from django.contrib.auth import update_session_auth_hash
+from django.core.paginator import Paginator
 
 # User creation
 def signup(request):
@@ -139,4 +140,43 @@ def change_password(request):
         request,
         'accounts/change_password.html',
         {'form': form}
+    )
+
+@login_required
+def activity(request):
+
+    activities = Activity.objects.filter(
+        user=request.user
+    )
+
+    total_added = activities.filter(action='added').count()
+    total_edited = activities.filter(action='edited').count()
+    total_deleted = activities.filter(action='deleted').count()
+
+    action = request.GET.get('action', 'all')
+
+    if action in ['added', 'edited', 'deleted']:
+        activities = activities.filter(action=action)
+    else:
+        action = 'all'
+
+    paginator = Paginator(activities, 10)
+
+    page_number = request.GET.get('page')
+
+    page_obj = paginator.get_page(page_number)
+
+    context = {
+        'activities': page_obj,
+        'page_obj': page_obj,
+        'total_added': total_added,
+        'total_edited': total_edited,
+        'total_deleted': total_deleted,
+        'selected_action': action,
+    }
+
+    return render(
+        request,
+        'accounts/activity.html',
+        context
     )

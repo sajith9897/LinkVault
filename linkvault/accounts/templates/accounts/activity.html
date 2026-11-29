@@ -1,0 +1,230 @@
+{% extends 'accounts/base.html' %}
+
+{% block title %}Your Activity | LinkVault{% endblock %}
+
+{% block content %}
+
+<div class="activity-page">
+
+    <a href="{% url 'dashboard' %}" class="back-link">
+        <i class="fa-solid fa-arrow-left"></i>
+        Back to dashboard
+    </a>
+
+    <div class="activity-heading">
+        <h1>Your Activity</h1>
+        <p>Keep track of everything happening in your vault.</p>
+    </div>
+
+    <!-- Activity Statistics -->
+
+    <div class="activity-stats">
+
+        <div class="activity-stat added-stat">
+            <i class="fa-solid fa-circle-plus"></i>
+            <p>Bookmarks added</p>
+            <h2>{{ total_added }}</h2>
+        </div>
+
+        <div class="activity-stat edited-stat">
+            <i class="fa-solid fa-pen-to-square"></i>
+            <p>Bookmarks edited</p>
+            <h2>{{ total_edited }}</h2>
+        </div>
+
+        <div class="activity-stat deleted-stat">
+            <i class="fa-solid fa-trash"></i>
+            <p>Bookmarks deleted</p>
+            <h2>{{ total_deleted }}</h2>
+        </div>
+
+    </div>
+
+
+    <!-- Activity History -->
+
+    <section class="activity-card">
+
+        <div class="activity-card-header">
+
+            <div>
+                <h2>Activity history</h2>
+                <p>Your recent bookmark actions.</p>
+            </div>
+
+            <span class="activity-count">
+                {{ page_obj.paginator.count }} records
+            </span>
+
+        </div>
+
+
+        <!-- Filters -->
+
+        <div class="activity-filters">
+
+            <a href="?action=all"
+               class="activity-filter {% if selected_action == 'all' %}active{% endif %}">
+                All activity
+            </a>
+
+            <a href="?action=added"
+               class="activity-filter {% if selected_action == 'added' %}active{% endif %}">
+                Added
+            </a>
+
+            <a href="?action=edited"
+               class="activity-filter {% if selected_action == 'edited' %}active{% endif %}">
+                Edited
+            </a>
+
+            <a href="?action=deleted"
+               class="activity-filter {% if selected_action == 'deleted' %}active{% endif %}">
+                Deleted
+            </a>
+
+        </div>
+
+
+        <!-- Activity Timeline -->
+
+        <div class="activity-timeline">
+
+            {% for item in activities %}
+
+                <div class="activity-item">
+
+                    <div class="activity-icon {{ item.action }}">
+
+                        {% if item.action == 'added' %}
+
+                            <i class="fa-solid fa-plus"></i>
+
+                        {% elif item.action == 'edited' %}
+
+                            <i class="fa-solid fa-pen"></i>
+
+                        {% elif item.action == 'deleted' %}
+
+                            <i class="fa-solid fa-trash"></i>
+
+                        {% endif %}
+
+                    </div>
+
+                    <div class="activity-content">
+
+                        <h3>Bookmark {{ item.get_action_display|lower }}</h3>
+
+                        <h4>{{ item.bookmark_title }}</h4>
+
+                        <p class="activity-url">
+                            {{ item.bookmark_url }}
+                        </p>
+
+                        <span class="activity-time">
+                            <i class="fa-regular fa-clock"></i>
+                            {{ item.created_at|date:"d M Y, h:i A" }}
+                        </span>
+
+                    </div>
+
+                    <span class="activity-badge {{ item.action }}">
+                        {{ item.get_action_display }}
+                    </span>
+
+                </div>
+
+            {% empty %}
+
+                <div class="activity-empty">
+
+                    <i class="fa-solid fa-clock-rotate-left"></i>
+
+                    <h3>No activity found</h3>
+
+                    <p>Your matching bookmark activities will appear here.</p>
+
+                    {% if selected_action != 'all' %}
+
+                        <a href="?action=all" class="secondary-btn">
+                            View all activity
+                        </a>
+
+                    {% else %}
+
+                        <a href="{% url 'dashboard' %}" class="secondary-btn">
+                            Go to dashboard
+                        </a>
+
+                    {% endif %}
+
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+
+        <!-- Pagination -->
+
+        {% if page_obj.has_other_pages %}
+
+            <div class="pagination-container">
+
+                <nav class="pagination" aria-label="Activity pages">
+
+                    {% if page_obj.has_previous %}
+
+                        <a class="page-link"
+                           href="?action={{ selected_action }}&amp;page={{ page_obj.previous_page_number }}">
+                            Previous
+                        </a>
+
+                    {% endif %}
+
+                    {% for num in page_obj.paginator.page_range %}
+
+                        {% if page_obj.number == num %}
+
+                            <span class="page-link active"
+                                  aria-current="page">
+                                {{ num }}
+                            </span>
+
+                        {% else %}
+
+                            <a class="page-link"
+                               href="?action={{ selected_action }}&amp;page={{ num }}">
+                                {{ num }}
+                            </a>
+
+                        {% endif %}
+
+                    {% endfor %}
+
+                    {% if page_obj.has_next %}
+
+                        <a class="page-link"
+                           href="?action={{ selected_action }}&amp;page={{ page_obj.next_page_number }}">
+                            Next
+                        </a>
+
+                    {% endif %}
+
+                </nav>
+
+                <p class="pagination-info">
+                    Page {{ page_obj.number }}
+                    of {{ page_obj.paginator.num_pages }}
+                </p>
+
+            </div>
+
+        {% endif %}
+
+    </section>
+
+</div>
+
+{% endblock %}

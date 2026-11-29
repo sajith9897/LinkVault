@@ -1,6 +1,6 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
-from .models import Bookmark
+from .models import Bookmark, Activity
 from .forms import BookmarkForm
 from django.contrib import messages
 from django.db import transaction
@@ -90,21 +90,20 @@ def add_bookmark(request):
                     pk=request.user.pk
                 )
 
-                if Bookmark.objects.filter(
-                    user=request.user
-                ).count() >= 5:
-
-                    messages.error(
-                        request,
-                        'Your vault is full.'
-                    )
+                if Bookmark.objects.filter(user=request.user).count() >= 5:
+                    messages.error(request, 'Your vault is full.')
                     return redirect('dashboard')
 
                 bookmark = form.save(commit=False)
-
                 bookmark.user = request.user
-
                 bookmark.save()
+
+                Activity.objects.create(
+                    user=request.user,
+                    action='added',
+                    bookmark_title=bookmark.title,
+                    bookmark_url=bookmark.url
+                )
 
             messages.success(
                 request,
@@ -118,7 +117,7 @@ def add_bookmark(request):
 
     context = {
         'form': form,
-        'available_slots': 5 - total_bookmarks,
+        'available_slots': 5 - total_bookmarks
     }
 
     return render(
@@ -126,7 +125,6 @@ def add_bookmark(request):
         'bookmarks/bookmark_form.html',
         context
     )
-
 
 @login_required
 def edit_bookmark(request, pk):
@@ -146,7 +144,16 @@ def edit_bookmark(request, pk):
 
         if form.is_valid():
 
-            form.save()
+            with transaction.atomic():
+
+                bookmark = form.save()
+
+                Activity.objects.create(
+                    user=request.user,
+                    action='edited',
+                    bookmark_title=bookmark.title,
+                    bookmark_url=bookmark.url
+                )
 
             messages.success(
                 request,
@@ -156,13 +163,12 @@ def edit_bookmark(request, pk):
             return redirect('dashboard')
 
     else:
-
         form = BookmarkForm(instance=bookmark)
 
     context = {
         'form': form,
         'bookmark': bookmark,
-        'is_edit': True,
+        'is_edit': True
     }
 
     return render(
@@ -176,13 +182,22 @@ def edit_bookmark(request, pk):
 @require_POST
 def delete_bookmark(request, pk):
 
-    bookmark = get_object_or_404(
-        Bookmark,
-        pk=pk,
-        user=request.user
-    )
+    with transaction.atomic():
 
-    bookmark.delete()
+        bookmark = get_object_or_404(
+            Bookmark.objects.select_for_update(),
+            pk=pk,
+            user=request.user
+        )
+
+        Activity.objects.create(
+            user=request.user,
+            action='deleted',
+            bookmark_title=bookmark.title,
+            bookmark_url=bookmark.url
+        )
+
+        bookmark.delete()
 
     messages.success(
         request,
