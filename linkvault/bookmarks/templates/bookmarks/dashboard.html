@@ -170,18 +170,22 @@
                     </span>
 
                     <div class="bookmark-actions">
-
-                        <button type="button"
-                                class="edit-btn"
-                                aria-label="Edit bookmark">
-
+                        
+                        <a href="{% url 'edit_bookmark' bookmark.pk %}"
+                            class="edit-btn"
+                            title="Edit bookmark"
+                            aria-label="Edit bookmark">
+                        
                             <i class="fa-solid fa-pen"></i>
-
-                        </button>
+                        </a>
 
                         <button type="button"
                                 class="delete-btn"
-                                aria-label="Delete bookmark">
+                                title="Delete bookmark"
+                                aria-label="Delete bookmark"
+                                data-url="{% url 'delete_bookmark' bookmark.pk %}"
+                                data-title="{{ bookmark.title }}"
+                                onclick="openDeleteModal(this)">
 
                             <i class="fa-solid fa-trash"></i>
 
