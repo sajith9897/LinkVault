@@ -226,4 +226,69 @@
 
 </div>
 
+<dialog id="deleteModal" class="delete-modal">
+
+    <div class="delete-modal-icon">
+        <i class="fa-solid fa-trash"></i>
+    </div>
+
+    <h2>Delete bookmark?</h2>
+
+    <p>
+        Are you sure you want to delete
+        <strong id="deleteBookmarkTitle"></strong>?
+        This action cannot be undone.
+    </p>
+
+    <div class="delete-modal-actions">
+
+        <button type="button"
+                class="secondary-btn"
+                onclick="closeDeleteModal()">
+
+            Cancel
+
+        </button>
+
+        <form id="deleteForm" method="POST">
+
+            {% csrf_token %}
+
+            <button type="submit" class="confirm-delete-btn">
+
+                <i class="fa-solid fa-trash"></i>
+                Delete bookmark
+
+            </button>
+
+        </form>
+
+    </div>
+
+</dialog>
+
+<script>
+
+    function openDeleteModal(button) {
+
+        const deleteUrl = button.dataset.url;
+
+        const bookmarkTitle = button.dataset.title;
+
+        document.getElementById('deleteForm').action = deleteUrl;
+
+        document.getElementById('deleteBookmarkTitle').textContent = bookmarkTitle;
+
+        document.getElementById('deleteModal').showModal();
+
+    }
+
+
+    function closeDeleteModal() {
+
+        document.getElementById('deleteModal').close();
+
+    }
+
+</script>
 {% endblock %}
