@@ -5,6 +5,7 @@ from django.contrib.auth import login, logout
 from django.contrib.auth.decorators import login_required
 from django.views.decorators.http import require_POST
 from django.contrib import messages
+from bookmarks.models import Bookmark
 
 # User creation
 def signup(request):
@@ -45,3 +46,31 @@ def signout(request):
     messages.success(request, 'Successfully logged out!')
 
     return redirect('login')    
+
+@login_required
+def profile(request):
+
+    total_bookmarks = Bookmark.objects.filter(
+        user=request.user
+    ).count()
+
+    max_bookmarks = 5
+
+    available_slots = max_bookmarks - total_bookmarks
+
+    usage_percentage = (
+        total_bookmarks / max_bookmarks
+    ) * 100
+
+    context = {
+        'total_bookmarks': total_bookmarks,
+        'max_bookmarks': max_bookmarks,
+        'available_slots': available_slots,
+        'usage_percentage': usage_percentage,
+    }
+
+    return render(
+        request,
+        'accounts/profile.html',
+        context
+    )
