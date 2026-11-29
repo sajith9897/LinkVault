@@ -6,7 +6,8 @@ from django.contrib import messages
 from django.db import transaction
 from django.contrib.auth.models import User
 from django.views.decorators.http import require_POST
-
+from django.db.models import Q
+from django.core.paginator import Paginator
 
 
 @login_required
@@ -14,7 +15,7 @@ def dashboard(request):
 
     bookmarks = Bookmark.objects.filter(
         user=request.user
-    ).order_by('-created_at')
+    ).order_by('-created_at', '-pk')
 
     total_bookmarks = bookmarks.count()
 
@@ -22,17 +23,45 @@ def dashboard(request):
 
     available_slots = max_bookmarks - total_bookmarks
 
-    usage_percentage = (total_bookmarks / max_bookmarks) * 100
+    usage_percentage = (
+        total_bookmarks / max_bookmarks
+    ) * 100
+
+    query = request.GET.get('q', '').strip()
+
+    if query:
+
+        bookmarks = bookmarks.filter(
+            Q(title__icontains=query) |
+            Q(url__icontains=query)
+        )
+
+    search_count = bookmarks.count()
+
+    # Pagination
+
+    paginator = Paginator(bookmarks, 2)
+
+    page_number = request.GET.get('page')
+
+    page_obj = paginator.get_page(page_number)
 
     context = {
-        'bookmarks': bookmarks,
+        'bookmarks': page_obj,
+        'page_obj': page_obj,
         'total_bookmarks': total_bookmarks,
         'max_bookmarks': max_bookmarks,
         'available_slots': available_slots,
         'usage_percentage': usage_percentage,
+        'query': query,
+        'search_count': search_count,
     }
 
-    return render(request, 'bookmarks/dashboard.html', context)
+    return render(
+        request,
+        'bookmarks/dashboard.html',
+        context
+    )
 
 
 @login_required
