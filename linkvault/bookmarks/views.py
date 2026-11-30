@@ -67,28 +67,19 @@ def dashboard(request):
 @login_required
 def add_bookmark(request):
 
-    total_bookmarks = Bookmark.objects.filter(
-        user=request.user
-    ).count()
+    total_bookmarks = Bookmark.objects.filter(user=request.user).count()
 
     if total_bookmarks >= 5:
-        messages.error(
-            request,
-            'You can only save a maximum of 5 bookmarks.'
-        )
+        messages.error(request,'You can only save a maximum of 5 bookmarks.')
         return redirect('dashboard')
 
     if request.method == 'POST':
-
         form = BookmarkForm(request.POST)
-
         if form.is_valid():
 
             with transaction.atomic():
 
-                User.objects.select_for_update().get(
-                    pk=request.user.pk
-                )
+                User.objects.select_for_update().get(pk=request.user.pk)
 
                 if Bookmark.objects.filter(user=request.user).count() >= 5:
                     messages.error(request, 'Your vault is full.')
@@ -105,10 +96,7 @@ def add_bookmark(request):
                     bookmark_url=bookmark.url
                 )
 
-            messages.success(
-                request,
-                'Bookmark added successfully!'
-            )
+            messages.success(request,'Bookmark added successfully!')
 
             return redirect('dashboard')
 
@@ -120,27 +108,16 @@ def add_bookmark(request):
         'available_slots': 5 - total_bookmarks
     }
 
-    return render(
-        request,
-        'bookmarks/bookmark_form.html',
-        context
-    )
+    return render(request, 'bookmarks/bookmark_form.html', context)
 
 @login_required
 def edit_bookmark(request, pk):
 
-    bookmark = get_object_or_404(
-        Bookmark,
-        pk=pk,
-        user=request.user
-    )
+    bookmark = get_object_or_404(Bookmark,pk=pk, user=request.user)
 
     if request.method == 'POST':
 
-        form = BookmarkForm(
-            request.POST,
-            instance=bookmark
-        )
+        form = BookmarkForm(request.POST, instance=bookmark)
 
         if form.is_valid():
 
@@ -155,10 +132,7 @@ def edit_bookmark(request, pk):
                     bookmark_url=bookmark.url
                 )
 
-            messages.success(
-                request,
-                'Bookmark updated successfully!'
-            )
+            messages.success(request, 'Bookmark updated successfully!')
 
             return redirect('dashboard')
 
@@ -171,11 +145,7 @@ def edit_bookmark(request, pk):
         'is_edit': True
     }
 
-    return render(
-        request,
-        'bookmarks/bookmark_form.html',
-        context
-    )
+    return render(request,'bookmarks/bookmark_form.html',context)
 
 
 @login_required
@@ -184,11 +154,7 @@ def delete_bookmark(request, pk):
 
     with transaction.atomic():
 
-        bookmark = get_object_or_404(
-            Bookmark.objects.select_for_update(),
-            pk=pk,
-            user=request.user
-        )
+        bookmark = get_object_or_404(Bookmark.objects.select_for_update(), pk=pk, user=request.user)
 
         Activity.objects.create(
             user=request.user,
@@ -199,9 +165,6 @@ def delete_bookmark(request, pk):
 
         bookmark.delete()
 
-    messages.success(
-        request,
-        'Bookmark deleted successfully!'
-    )
+    messages.success(request,'Bookmark deleted successfully!')
 
     return redirect('dashboard')
